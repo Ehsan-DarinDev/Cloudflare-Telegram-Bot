@@ -1,0 +1,16 @@
+__pycache__/
+settings.json
+.env
+.env.*
+!.env.example
+*.pem
+*.ppk
+*.key
+*.log
+*.bak
+backups/
+watch
+history
+.venv/
+
+Cloudflare-Telegram-Bot-*.zip
