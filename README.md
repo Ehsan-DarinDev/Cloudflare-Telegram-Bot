@@ -1,6 +1,6 @@
 # Cloudflare Telegram Bot
 
-**فارسی** · [English](#english) · [GitHub Actions](https://github.com/Ehsan-DarinDev/Cloudflare-Telegram-Bot/actions/workflows/tests.yml)
+**فارسی** · [English](#english)
 
 مدیریت دامنه‌ها و DNS چند حساب کلودفلر در چت خصوصی تلگرام، به فارسی و انگلیسی.
 
@@ -196,4 +196,4 @@ After saving in **5** or **6**, choose **y** to restart now, including a stopped
 
 ### Development
 
-Run `python3 -m unittest -v` and `sh -n install.sh` from the project directory. [GitHub Actions](.github/workflows/tests.yml) runs tests on Python 3.10, 3.12 and 3.14 without production credentials.
+Run `python3 -m unittest -v` and `sh -n install.sh` from the project directory. Automated tests cover Python 3.10, 3.12 and 3.14 without production credentials.
