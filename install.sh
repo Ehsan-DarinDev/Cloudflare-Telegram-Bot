@@ -8,12 +8,16 @@ if [ -n "$repo" ]; then
 fi
 test -d /run/systemd/system || { echo "systemd required"; exit 1; }
 test "$(systemctl --version | awk 'NR==1 {print $2}')" -ge 247
-if ! (command -v python3 && command -v nano && command -v git && test -s /etc/ssl/certs/ca-certificates.crt) >/dev/null; then
-    apt-get update
-    DEBIAN_FRONTEND=noninteractive apt-get install -y python3 nano git ca-certificates
+set --
+for tool in python3 nano git; do
+    command -v "$tool" >/dev/null || set -- "$@" "$tool"
+done
+test -s /etc/ssl/certs/ca-certificates.crt || set -- "$@" ca-certificates
+if test "$#" -gt 0; then
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-upgrade "$@"
 fi
 python3 -c 'import sys; sys.exit(sys.version_info < (3, 10))' || { echo "Python 3.10+ required"; exit 1; }
-python3 -B -m unittest test_bot
+python3 -B -m unittest -q test_bot
 python3 -B -c 'import ast; ast.parse(open("manage.py",encoding="utf8").read())'
 app=/opt/cftelegram
 conf=/etc/cftelegram
@@ -95,12 +99,21 @@ if test "$active" = 1 || test "$configured" = 1; then
             ;;
         *) echo "Startup failed." >&2; exit 1 ;;
     esac
-else
-    echo "Bot not configured. Set options 5 and 6, then start with 1."
 fi
 if test -f "$conf/.env" && test -f "$conf/settings.json"; then
     rm -f "$conf/settings.json"
 fi
+# Setup is separate from the install transaction. Cancelling leaves cfbot installed.
+trap - EXIT INT TERM
+rm -rf -- "$backup"
 if test "${CFBOT_MENU_UPDATE:-0}" != 1; then
-    echo "Installed v$(cat VERSION). Run sudo cfbot."
+    echo "Installed v$(cat VERSION)."
+    if ! test -f "$conf/.env"; then
+        if test -t 0; then
+            "$cli" --setup
+        else
+            echo "Run sudo cfbot --setup in a terminal."
+        fi
+    fi
+    echo "Manage the bot with sudo cfbot."
 fi

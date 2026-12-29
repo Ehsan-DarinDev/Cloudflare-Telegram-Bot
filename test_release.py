@@ -7,6 +7,35 @@ from bot import read_env
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_setup_multi_account(self):
+        answers = ["bad","123:abc","-9","42","main","tok1","y","main","other",
+                   "invalid token","tok2","n","Y"]
+        with tempfile.TemporaryDirectory() as d, patch.object(manage,"CONFIG",Path(d)/".env"), \
+                patch("builtins.input",side_effect=answers), patch("builtins.print"), \
+                patch("manage.service",return_value=0) as service:
+            manage.first_setup()
+            self.assertEqual(read_env(manage.CONFIG.read_text()),
+                             dict(admin=42,token="123:abc",accounts={"main":"tok1","other":"tok2"}))
+            service.assert_called_once_with("start")
+
+    def test_setup_defer_and_reinstall(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(manage,"CONFIG",Path(d)/".env"), \
+                patch("builtins.input",side_effect=["123:abc","42","main","tok","n","n"]), \
+                patch("builtins.print"), patch("manage.service") as service:
+            manage.first_setup()
+            saved=manage.CONFIG.read_bytes()
+            manage.first_setup()
+            self.assertEqual(manage.CONFIG.read_bytes(),saved)
+            service.assert_not_called()
+
+    def test_setup_cancel(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(manage,"CONFIG",Path(d)/".env"), \
+                patch("builtins.input",side_effect=["123:abc","42","main",KeyboardInterrupt]), \
+                patch("builtins.print"), patch("manage.service") as service:
+            self.assertRaises(KeyboardInterrupt,manage.first_setup)
+            self.assertFalse(manage.CONFIG.exists())
+            service.assert_not_called()
+
     def test_restart_after_save(self):
         config = dict(token="123:abc", admin=123, accounts={"Demo": "tok"})
         for option, answers, restart in [("5", ["", "Y"], True), ("5", ["n"], False),

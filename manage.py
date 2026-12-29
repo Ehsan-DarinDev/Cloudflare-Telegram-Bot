@@ -167,15 +167,60 @@ def menu(c):
     return input(paint("\n  Select an option: ")).strip()
 
 
+def ask_yes_no(prompt):
+    while True:
+        answer = input(prompt).strip().lower()
+        if answer in ("y", "n"):
+            return answer == "y"
+        print("Please enter y or n.")
+
+
+def first_setup():
+    if CONFIG.exists():
+        print("Existing settings preserved. Use options 5 and 6 to edit them.")
+        return
+    print("\n  Cloudflare Telegram Bot | First setup")
+    print("Send /start to your bot privately. Tokens are visible while typing.")
+    while True:
+        token = input("Telegram bot token: ").strip()
+        if re.fullmatch(r"[0-9]+:[A-Za-z0-9_-]+", token):
+            break
+        print("Enter the token issued by BotFather.")
+    while True:
+        admin = input("Admin private chat ID: ").strip()
+        if admin.isdecimal() and len(admin) <= 19 and int(admin) > 0:
+            break
+        print("Enter a positive numeric chat ID.")
+    accounts = {}
+    while True:
+        name = input("Cloudflare account label (e.g. main): ").strip()
+        if not name or len(name)>48 or not name.isprintable() or name in accounts:
+            print("Enter a unique label of 1 to 48 characters.")
+            continue
+        while True:
+            api = input("Cloudflare API token: ").strip()
+            if api and api.isascii() and api.isprintable() and " " not in api:
+                break
+            print("Enter a token without spaces.")
+        accounts[name] = api
+        if not ask_yes_no("Add another Cloudflare account? [y/n]: "):
+            break
+    if CONFIG.exists():
+        print("Settings were created by another session. No changes saved.")
+        return
+    save(dict(token=token, admin=int(admin), accounts=accounts))
+    print("Settings saved. Use option 8 to check API access.")
+    if ask_yes_no("Start bot now? [y/n]: "):
+        if service("start"):
+            print("Start failed. Check service status [4].")
+        else:
+            print("Start requested. Check readiness with option 4.")
+
+
 def prompt_restart(config):
     print("Settings saved. Choose n to apply on the next start or restart.")
-    while True:
-        answer = input("Restart bot now? [y/n]: ").strip().lower()
-        if answer == "n":
-            return
-        if answer == "y":
-            break
-        print("Please enter y or n.")
+    if not ask_yes_no("Restart bot now? [y/n]: "):
+        return
     if not config.get("token") or not config.get("admin") or not config.get("accounts"):
         print("Not restarted. Complete Telegram settings [5] and add an account [6] first.")
         pause_result()
@@ -290,6 +335,14 @@ def run_cli():
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--setup"]:
+        if os.getuid():
+            sys.exit("Run sudo cfbot --setup")
+        try:
+            first_setup()
+        except (KeyboardInterrupt, EOFError):
+            print("\nSetup interrupted. Use sudo cfbot" + ("" if CONFIG.exists() else " --setup"))
+        sys.exit(0)
     if sys.argv[1:] == ["--migrate"]:
         old = CONFIG.with_name("settings.json")
         if old.exists():

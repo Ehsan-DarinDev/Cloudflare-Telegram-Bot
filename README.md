@@ -14,7 +14,7 @@
 این دستور [کد شاخهٔ اصلی](https://github.com/Ehsan-DarinDev/Cloudflare-Telegram-Bot/tree/main) را با دسترسی ریشه اجرا می‌کند. قبل از اجرا، منبع و [نصب‌کننده](install.sh) را بررسی کنید.
 
 ```sh
-sudo sh -ec 'r=Ehsan-DarinDev/Cloudflare-Telegram-Bot; command -v git >/dev/null || { apt-get update && apt-get install -y git ca-certificates; }; d=$(mktemp -d); git clone --depth 1 -b main "https://github.com/$r.git" "$d"; sh "$d/install.sh" "$r"'
+sudo sh -ec 'r=Ehsan-DarinDev/Cloudflare-Telegram-Bot; command -v git >/dev/null || { apt-get install -y --no-upgrade git ca-certificates; }; d=$(mktemp -d); git clone -q --depth 1 -b main "https://github.com/$r.git" "$d"; sh "$d/install.sh" "$r"'
 ```
 
 اگر پروژه را قبلاً دریافت کرده‌اید، از پوشهٔ پروژه `sudo sh install.sh` را اجرا کنید. برای استقرار از ویندوز، ابتدا کلید میزبان SSH را تأیید کنید و سپس در PowerShell دستور `./deploy.ps1 -Server root@your-server.example` را با نشانی سرور خود اجرا کنید.
@@ -23,9 +23,11 @@ sudo sh -ec 'r=Ehsan-DarinDev/Cloudflare-Telegram-Bot; command -v git >/dev/null
 ## راه‌اندازی اولیه
 
 1. در [BotFather](https://t.me/BotFather) یک ربات اختصاصی بسازید. webhook و هر برنامهٔ دیگری را که پیام‌های همین ربات را دریافت می‌کند غیرفعال کنید. در چت خصوصی ربات `/start` بفرستید.
-2. روی سرور `sudo cfbot` را اجرا کنید. با گزینهٔ **۵** فایل تنظیمات را باز کنید. در `BOT_TOKEN` توکن ربات و در `ADMIN_CHAT_ID` شناسهٔ عددی مثبت چت خصوصی مدیر را بدون گیومه بگذارید. در Nano با Ctrl+O و Enter ذخیره کنید و با Ctrl+X خارج شوید. [نمونهٔ تنظیمات](.env.example)
-3. با گزینهٔ **۶** برای هر حساب یک نام و [توکن API کلودفلر](https://dash.cloudflare.com/profile/api-tokens) وارد کنید. برای تعویض توکن، همان نام حساب را وارد کنید. **توکن هنگام تایپ روی صفحه دیده می‌شود.** آن را در تلگرام، گزارش خطا یا مخزن قرار ندهید.
-4. هنگام تنظیم اولیه، بعد از ذخیره `n` بزنید تا ابتدا با گزینهٔ **۸** اتصال را بررسی کنید. سپس با **۱** ربات را روشن کنید. در تلگرام دوباره `/start` بفرستید.
+2. در پایان نصب اولیه، به‌ترتیب توکن ربات، شناسهٔ عددی مثبت چت خصوصی مدیر، نام دلخواه حساب و [توکن API کلودفلر](https://dash.cloudflare.com/profile/api-tokens) را وارد کنید. **توکن‌ها هنگام تایپ دیده می‌شوند.**
+3. برای حساب بعدی `y` و برای پایان ثبت حساب‌ها `n` بزنید. اطلاعات در `/etc/cftelegram/.env` ذخیره می‌شوند. برای شروع فوری ربات `y` بزنید یا با `n` شروع را به بعد موکول کنید.
+4. با `sudo cfbot` وارد منو شوید. گزینهٔ **۸** اتصال را بررسی می‌کند. اگر ربات را روشن نکرده‌اید، **۱** را بزنید. سپس در تلگرام `/start` بفرستید.
+
+اگر نصب بدون ترمینال انجام شد یا پیش از ذخیره خارج شدید، `sudo cfbot --setup` را اجرا کنید. برای ویرایش تنظیمات موجود از گزینه‌های **۵** و **۶** استفاده کنید. [نمونهٔ تنظیمات](.env.example)
 
 شناسهٔ مدیر را شخصاً بازبینی کنید. اگر ربات به چت خصوصی معتبر دیگری دسترسی داشته باشد، نمی‌تواند تشخیص دهد آن شخص مدیر مورد نظر شما نیست.
 
@@ -117,7 +119,7 @@ Use Ubuntu 22.04+ or Debian 12+ with systemd 247+, Python 3.10+ and sudo. The in
 Review [install.sh](install.sh) and the [main branch](https://github.com/Ehsan-DarinDev/Cloudflare-Telegram-Bot/tree/main) before running the following command as root.
 
 ```sh
-sudo sh -ec 'r=Ehsan-DarinDev/Cloudflare-Telegram-Bot; command -v git >/dev/null || { apt-get update && apt-get install -y git ca-certificates; }; d=$(mktemp -d); git clone --depth 1 -b main "https://github.com/$r.git" "$d"; sh "$d/install.sh" "$r"'
+sudo sh -ec 'r=Ehsan-DarinDev/Cloudflare-Telegram-Bot; command -v git >/dev/null || { apt-get install -y --no-upgrade git ca-certificates; }; d=$(mktemp -d); git clone -q --depth 1 -b main "https://github.com/$r.git" "$d"; sh "$d/install.sh" "$r"'
 ```
 
 From a local checkout, run `sudo sh install.sh`. To deploy from Windows, verify the SSH host key first, then run `./deploy.ps1 -Server root@your-server.example` in PowerShell with your own host.
@@ -125,9 +127,11 @@ From a local checkout, run `sudo sh install.sh`. To deploy from Windows, verify 
 ### Configure
 
 1. Create a dedicated bot with [BotFather](https://t.me/BotFather). Disable any webhook and stop other pollers for this bot. Send `/start` in your private chat with it.
-2. Run `sudo cfbot` and choose **5**. Enter `BOT_TOKEN` and the positive numeric `ADMIN_CHAT_ID` without quotes. Save in Nano with Ctrl+O, Enter and Ctrl+X. See [.env.example](.env.example). Verify the ID yourself. Another accessible private chat can also pass Telegram validation.
-3. Choose **6** and enter a label and a [Cloudflare API token](https://dash.cloudflare.com/profile/api-tokens). Repeat for each account or reuse a label to replace a token. **Token input is visible.** Keep tokens out of chats, issue reports and Git.
-4. For first-time setup, answer **n** after saving so you can test with **8** before starting with **1**. Send `/start` again to open the bot.
+2. At the end of a fresh install, enter the Telegram bot token, positive private admin chat ID, Cloudflare account label and [Cloudflare API token](https://dash.cloudflare.com/profile/api-tokens). **Token input is visible.** Verify the chat ID yourself.
+3. Answer **y** to add another account or **n** to finish. Settings are saved in `/etc/cftelegram/.env`. Answer **y** to start now or **n** to start later.
+4. Open `sudo cfbot` and check connectivity with **8**. Choose **1** if you deferred startup. Send `/start` again to open the bot.
+
+For unattended installs or setup interrupted before saving, run `sudo cfbot --setup` in a terminal. Existing settings are preserved. Use **5** and **6** to edit them. See [.env.example](.env.example).
 
 Scope tokens to the zones you manage. Grant only the [permissions](https://developers.cloudflare.com/fundamentals/api/reference/permissions/) you need.
 
